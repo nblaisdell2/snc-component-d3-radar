@@ -1,0 +1,398 @@
+{
+  "components": {
+    "x-1295779-radar-chart-uic": {
+      "innerComponents": [],
+      "uiBuilder": {
+        "associatedTypes": ["global.core", "global.landing-page"],
+        "label": "D3 Radar Chart",
+        "tileIcon": "./tile-icon/generic-tile-icon.svg",
+        "description": "A configurable D3 radar / spider chart comparing series across shared axes.",
+        "category": "primitives"
+      },
+      "properties": [
+        {
+          "name": "series",
+          "label": "Data · Series",
+          "description": "Array of series, each: { name, color, data: [ { axis, value } ] }. The axes are the union of axis names across series (first-seen order). An explicit { axes:[...], series:[{ name, color, values:[...] }] } form is also accepted. Bind to a data resource or leave empty to show built-in sample data.",
+          "fieldType": "json"
+        },
+
+        {
+          "name": "chartTitle",
+          "label": "Header & border · Title",
+          "description": "Title above the chart. Blank to hide.",
+          "fieldType": "string",
+          "defaultValue": "Service Health Scorecard"
+        },
+        {
+          "name": "titleFontSize",
+          "label": "Header & border · Title font size (px)",
+          "description": "Font size of the title.",
+          "fieldType": "number",
+          "defaultValue": 18
+        },
+        {
+          "name": "titleColor",
+          "label": "Header & border · Title color",
+          "description": "Color of the title text.",
+          "fieldType": "string",
+          "defaultValue": "#374151"
+        },
+        {
+          "name": "componentWidth",
+          "label": "Header & border · Width",
+          "description": "Outer width of the component. CSS length; a bare number is treated as px (e.g. 50%, 480, 480px).",
+          "fieldType": "string",
+          "defaultValue": "50%"
+        },
+        {
+          "name": "componentPadding",
+          "label": "Header & border · Padding",
+          "description": "Padding inside the component. CSS length; a bare number is treated as px.",
+          "fieldType": "string",
+          "defaultValue": "12px"
+        },
+        {
+          "name": "backgroundColor",
+          "label": "Header & border · Background color",
+          "description": "Chart background color. Use transparent to inherit the page.",
+          "fieldType": "string",
+          "defaultValue": "transparent"
+        },
+        {
+          "name": "borderColor",
+          "label": "Header & border · Border color",
+          "description": "Border color around the component. Blank for no border.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "borderWidth",
+          "label": "Header & border · Border width (px)",
+          "description": "Border thickness. 0 for no border.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "borderRadius",
+          "label": "Header & border · Border radius (px)",
+          "description": "Corner radius of the component border.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+
+        {
+          "name": "chartHeight",
+          "label": "Display · Chart height (px)",
+          "description": "Height of the chart in pixels (the main size knob).",
+          "fieldType": "number",
+          "defaultValue": 400
+        },
+        {
+          "name": "fontFamily",
+          "label": "Display · Font family",
+          "description": "Base font family. Blank inherits from the page.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "animate",
+          "label": "Display · Animate",
+          "description": "Grow the series in from the center on first render and data change.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "animationDuration",
+          "label": "Display · Animation duration (ms)",
+          "description": "Duration of the grow-in animation in milliseconds.",
+          "fieldType": "number",
+          "defaultValue": 800
+        },
+        {
+          "name": "animationEasing",
+          "label": "Display · Animation easing",
+          "description": "Easing curve for the animation.",
+          "fieldType": "choice",
+          "defaultValue": "cubicOut",
+          "typeMetadata": { "variant": "dropdown" },
+          "choices": [
+            { "label": "Linear", "value": "linear" },
+            { "label": "Cubic out", "value": "cubicOut" },
+            { "label": "Cubic in-out", "value": "cubicInOut" },
+            { "label": "Quad out", "value": "quadOut" },
+            { "label": "Exp out", "value": "expOut" },
+            { "label": "Back out", "value": "backOut" },
+            { "label": "Bounce out", "value": "bounceOut" },
+            { "label": "Elastic out", "value": "elasticOut" }
+          ]
+        },
+        {
+          "name": "hoverHighlight",
+          "label": "Display · Highlight on hover",
+          "description": "Emphasize a series (raise + brighten) when hovered.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "hoverDimOthers",
+          "label": "Display · Dim others on hover",
+          "description": "Fade the other series while hovering one.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+
+        {
+          "name": "maxValue",
+          "label": "Radar · Max value (blank = auto)",
+          "description": "Outer ring value. Blank auto-derives a nice round value from the data maximum.",
+          "fieldType": "number"
+        },
+        {
+          "name": "levels",
+          "label": "Radar · Grid rings",
+          "description": "Number of concentric grid rings (level lines).",
+          "fieldType": "number",
+          "defaultValue": 5
+        },
+        {
+          "name": "gridShape",
+          "label": "Radar · Grid shape",
+          "description": "Draw grid rings as polygons (following the axes) or as circles.",
+          "fieldType": "choice",
+          "defaultValue": "polygon",
+          "typeMetadata": { "variant": "dropdown" },
+          "choices": [
+            { "label": "Polygon", "value": "polygon" },
+            { "label": "Circle", "value": "circle" }
+          ]
+        },
+        {
+          "name": "gridColor",
+          "label": "Radar · Grid color",
+          "description": "Color of the grid rings and spokes.",
+          "fieldType": "string",
+          "defaultValue": "#e5e7eb"
+        },
+        {
+          "name": "curveType",
+          "label": "Radar · Curve type",
+          "description": "Straight-edged polygon (linear) or smoothed cardinal curve.",
+          "fieldType": "choice",
+          "defaultValue": "linear",
+          "typeMetadata": { "variant": "dropdown" },
+          "choices": [
+            { "label": "Linear", "value": "linear" },
+            { "label": "Smooth", "value": "smooth" }
+          ]
+        },
+        {
+          "name": "strokeWidth",
+          "label": "Radar · Stroke width (px)",
+          "description": "Outline thickness of each series area.",
+          "fieldType": "number",
+          "defaultValue": 2
+        },
+        {
+          "name": "fillOpacity",
+          "label": "Radar · Fill opacity",
+          "description": "Opacity of each series fill (0-1).",
+          "fieldType": "number",
+          "defaultValue": 0.25
+        },
+        {
+          "name": "showDots",
+          "label": "Radar · Show vertex dots",
+          "description": "Draw a dot at each axis vertex of every series.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "dotRadius",
+          "label": "Radar · Dot radius (px)",
+          "description": "Radius of the vertex dots.",
+          "fieldType": "number",
+          "defaultValue": 3
+        },
+        {
+          "name": "showAxisLabels",
+          "label": "Radar · Show axis labels",
+          "description": "Show the axis name at the outer end of each spoke.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "axisLabelFontSize",
+          "label": "Radar · Axis label font size (px)",
+          "description": "Font size of the axis labels.",
+          "fieldType": "number",
+          "defaultValue": 12
+        },
+        {
+          "name": "axisLabelColor",
+          "label": "Radar · Axis label color",
+          "description": "Color of the axis labels.",
+          "fieldType": "string",
+          "defaultValue": "#374151"
+        },
+        {
+          "name": "showLevelLabels",
+          "label": "Radar · Show ring value labels",
+          "description": "Show the value of each grid ring along the top spoke.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "levelLabelFormat",
+          "label": "Radar · Ring label format",
+          "description": "d3-format specifier for ring labels, e.g. .0f (whole), ,.0f (thousands), .0% (percent), .2s (SI). Blank = plain.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "valueFormat",
+          "label": "Radar · Value format",
+          "description": "d3-format specifier for tooltip values, e.g. .0f, ,.0f, $,.0f, .0%, .2s. Blank = plain.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+
+        {
+          "name": "useSeriesColors",
+          "label": "Colors · Use series colors",
+          "description": "Use each series' own color when present; otherwise fall back to the palette/scheme.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "colorScheme",
+          "label": "Colors · Color scheme",
+          "description": "Categorical palette used when a series has no explicit color. Choose 'custom' to use the color palette below.",
+          "fieldType": "choice",
+          "defaultValue": "category10",
+          "typeMetadata": { "variant": "dropdown" },
+          "choices": [
+            { "label": "Custom palette", "value": "custom" },
+            { "label": "Category 10", "value": "category10" },
+            { "label": "Tableau 10", "value": "tableau10" },
+            { "label": "Set 2", "value": "set2" },
+            { "label": "Set 3", "value": "set3" },
+            { "label": "Paired", "value": "paired" },
+            { "label": "Dark 2", "value": "dark2" },
+            { "label": "Pastel 1", "value": "pastel1" },
+            { "label": "Accent", "value": "accent" }
+          ]
+        },
+
+        {
+          "name": "showLegend",
+          "label": "Legend · Show legend",
+          "description": "Show a color-keyed legend of the series.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "legendPosition",
+          "label": "Legend · Position",
+          "description": "Where to place the legend.",
+          "fieldType": "choice",
+          "defaultValue": "bottom",
+          "typeMetadata": { "variant": "dropdown" },
+          "choices": [
+            { "label": "Top", "value": "top" },
+            { "label": "Right", "value": "right" },
+            { "label": "Bottom", "value": "bottom" }
+          ]
+        },
+        {
+          "name": "legendFontSize",
+          "label": "Legend · Font size (px)",
+          "description": "Font size of the legend labels.",
+          "fieldType": "number",
+          "defaultValue": 12
+        },
+        {
+          "name": "legendInteractive",
+          "label": "Legend · Click to toggle series",
+          "description": "Click a legend item to show/hide that series.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+
+        {
+          "name": "showTooltip",
+          "label": "Tooltip · Show tooltip",
+          "description": "Show a tooltip when hovering a vertex.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipTemplate",
+          "label": "Tooltip · Template",
+          "description": "HTML template. Tokens: {seriesName}, {axis}, {value}, {formattedValue}, {swatch}, {color}.",
+          "fieldType": "string",
+          "defaultValue": "{swatch}<strong>{seriesName}</strong><br/>{axis}: {formattedValue}"
+        },
+        {
+          "name": "tooltipFollowCursor",
+          "label": "Tooltip · Follow cursor",
+          "description": "Position the tooltip near the cursor instead of above the vertex.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipBackground",
+          "label": "Tooltip · Background",
+          "description": "Tooltip background color.",
+          "fieldType": "string",
+          "defaultValue": "rgba(17,24,39,0.92)"
+        },
+        {
+          "name": "tooltipTextColor",
+          "label": "Tooltip · Text color",
+          "description": "Tooltip text color.",
+          "fieldType": "string",
+          "defaultValue": "#ffffff"
+        },
+        {
+          "name": "tooltipFontSize",
+          "label": "Tooltip · Font size (px)",
+          "description": "Tooltip font size.",
+          "fieldType": "number",
+          "defaultValue": 12
+        }
+      ],
+      "actions": [
+        {
+          "name": "CHART_CLICKED",
+          "label": "Chart clicked",
+          "description": "Fired when the user clicks the chart background (not a series).",
+          "payload": [
+            { "name": "seriesCount", "label": "Number of series", "description": "How many series are rendered." },
+            { "name": "axisCount", "label": "Number of axes", "description": "How many axes are rendered." }
+          ]
+        },
+        {
+          "name": "SERIES_CLICKED",
+          "label": "Series clicked",
+          "description": "Fired when the user clicks a series area.",
+          "payload": [
+            { "name": "seriesName", "label": "Series name", "description": "Name of the clicked series." },
+            { "name": "seriesIndex", "label": "Series index", "description": "Zero-based index of the clicked series." }
+          ]
+        },
+        {
+          "name": "POINT_HOVERED",
+          "label": "Point hovered",
+          "description": "Fired when the user hovers a series vertex.",
+          "payload": [
+            { "name": "seriesName", "label": "Series name", "description": "Series the vertex belongs to." },
+            { "name": "axis", "label": "Axis", "description": "Axis name of the vertex." },
+            { "name": "value", "label": "Value", "description": "Numeric value at the vertex." }
+          ]
+        }
+      ]
+    }
+  },
+  "scopeName": "x_1295779_radar_0"
+}
