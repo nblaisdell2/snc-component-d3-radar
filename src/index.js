@@ -1,1 +1,1 @@
-import './x-1295779-radar-chart-uic';
+import "./x-2114311-radar-chart-uic";

@@ -166,9 +166,20 @@ export function drawChart(container, props, dispatch) {
 	const dotRadius = Math.max(0, num(props.dotRadius, 3));
 
 	const showAxisLabels = props.showAxisLabels !== false;
-	const axisLabelFontSize = num(props.axisLabelFontSize, 12);
-	const axisLabelColor = props.axisLabelColor || '#374151';
+	const axisFontSize = num(props.axisFontSize, 12);
+	const axisTextColor = props.axisTextColor || '#374151';
+	const axisColor = props.axisColor || '#6b7280';
+	const axisFontFamily = props.axisFontFamily || fontFamily;
 	const showLevelLabels = props.showLevelLabels !== false;
+
+	const startAngleDeg = num(props.startAngle, 0); // 0 = first axis at 12 o'clock, +cw
+	const startAngleRad = startAngleDeg * (Math.PI / 180);
+
+	const dropShadow = props.dropShadow !== false;
+	const shadowBlur = Math.max(0, num(props.shadowBlur, 4));
+
+	const showValueLabels = props.showValueLabels !== false;
+	const valueLabelPosition = ['inside', 'above', 'none'].indexOf(props.valueLabelPosition) > -1 ? props.valueLabelPosition : 'inside';
 
 	const useSeriesColors = props.useSeriesColors !== false;
 	const palette = Array.isArray(props.colorPalette) && props.colorPalette.length
@@ -181,9 +192,11 @@ export function drawChart(container, props, dispatch) {
 
 	const animationDuration = Math.max(0, num(props.animationDuration, 800));
 	const animate = props.animate !== false && animationDuration > 0;
+	const animationStagger = Math.max(0, num(props.animationStagger, 0)); // ms delay per series
 	const easeFn = EASINGS[props.animationEasing] || easeCubicOut;
 	const hoverHighlight = props.hoverHighlight !== false;
 	const hoverDimOthers = props.hoverDimOthers === true;
+	const hoverColor = props.hoverColor || '';
 
 	const showLegend = props.showLegend !== false;
 	const legendPosition = ['top', 'right', 'bottom'].indexOf(props.legendPosition) > -1 ? props.legendPosition : 'bottom';
@@ -205,6 +218,7 @@ export function drawChart(container, props, dispatch) {
 	};
 	const valueFmt = makeFmt(props.valueFormat);
 	const levelFmt = makeFmt(props.levelLabelFormat);
+	const valueLabelFmt = makeFmt(props.valueLabelFormat);
 
 	// ----- clear previous render -----
 	const root = select(container);
@@ -231,6 +245,20 @@ export function drawChart(container, props, dispatch) {
 	// background rect so `backgroundColor` works
 	svg.append('rect').attr('class', 'rc-bg').attr('width', width).attr('height', height).attr('fill', backgroundColor);
 
+	// drop-shadow filter
+	if (dropShadow) {
+		const defs = svg.append('defs');
+		const filter = defs.append('filter')
+			.attr('id', 'rc-shadow')
+			.attr('x', '-30%').attr('y', '-30%')
+			.attr('width', '160%').attr('height', '160%');
+		filter.append('feDropShadow')
+			.attr('dx', 0)
+			.attr('dy', 1)
+			.attr('stdDeviation', shadowBlur)
+			.attr('flood-color', props.shadowColor || 'rgba(0,0,0,0.25)');
+	}
+
 	// ----- title -----
 	const drawTitle = () => {
 		svg.append('text').attr('class', 'rc-title')
@@ -245,7 +273,7 @@ export function drawChart(container, props, dispatch) {
 		svg.append('text')
 			.attr('x', width / 2).attr('y', height / 2)
 			.attr('text-anchor', 'middle').attr('fill', '#6b7280')
-			.style('font-size', `${axisLabelFontSize}px`).text('No data to display');
+			.style('font-size', `${axisFontSize}px`).text('No data to display');
 		return;
 	}
 
@@ -275,20 +303,25 @@ export function drawChart(container, props, dispatch) {
 		}
 	}
 
-	// room for axis labels around the polygon
-	const labelRoom = showAxisLabels
-		? Math.min(120, Math.max(40, axes.reduce((m, a) => Math.max(m, String(a).length), 0) * axisLabelFontSize * 0.55))
+	// room for axis labels around the polygon — directional: side labels need
+	// horizontal room sized to the longest label, top/bottom labels are single
+	// line and need only ~one line of vertical room. Using one value for both
+	// over-reserves vertically and leaves large title/legend gaps.
+	const longestLabelLen = axes.reduce((m, a) => Math.max(m, String(a).length), 0);
+	const labelRoomX = showAxisLabels
+		? Math.min(120, Math.max(40, longestLabelLen * axisFontSize * 0.55))
 		: 14;
+	const labelRoomY = showAxisLabels ? (axisFontSize + 16) : 14;
 
 	const innerW = Math.max(20, width - margin.left - margin.right);
 	const innerH = Math.max(20, height - margin.top - margin.bottom);
 	const cx = margin.left + innerW / 2;
 	const cy = margin.top + innerH / 2;
-	const radius = Math.max(10, Math.min(innerW, innerH) / 2 - labelRoom);
+	const radius = Math.max(10, Math.min(innerW / 2 - labelRoomX, innerH / 2 - labelRoomY));
 
 	const numAxes = axes.length;
 	const angleSlice = (2 * Math.PI) / numAxes;
-	const angleAt = (i) => i * angleSlice - Math.PI / 2; // start at top
+	const angleAt = (i) => i * angleSlice - Math.PI / 2 + startAngleRad; // first axis at top + startAngle offset
 
 	// ----- value domain / radial scale -----
 	const allValues = [];
@@ -333,7 +366,7 @@ export function drawChart(container, props, dispatch) {
 		gridG.append('line')
 			.attr('x1', cx).attr('y1', cy)
 			.attr('x2', cx + radius * Math.cos(a)).attr('y2', cy + radius * Math.sin(a))
-			.attr('stroke', gridColor).attr('stroke-width', 1);
+			.attr('stroke', axisColor).attr('stroke-width', 1);
 	}
 
 	// ----- ring (level) value labels along the top spoke -----
@@ -347,7 +380,7 @@ export function drawChart(container, props, dispatch) {
 				.attr('dy', '0.32em')
 				.attr('text-anchor', 'start')
 				.attr('fill', '#9ca3af')
-				.style('font-size', `${Math.max(9, axisLabelFontSize - 2)}px`)
+				.style('font-size', `${Math.max(9, axisFontSize - 2)}px`)
 				.style('font-family', fontFamily)
 				.text(levelFmt(val));
 		}
@@ -368,9 +401,9 @@ export function drawChart(container, props, dispatch) {
 				.attr('x', lx).attr('y', ly)
 				.attr('dy', '0.32em')
 				.attr('text-anchor', anchor)
-				.attr('fill', axisLabelColor)
-				.style('font-size', `${axisLabelFontSize}px`)
-				.style('font-family', fontFamily)
+				.attr('fill', axisTextColor)
+				.style('font-size', `${axisFontSize}px`)
+				.style('font-family', axisFontFamily)
 				.text(axes[i]);
 		}
 	}
@@ -378,7 +411,7 @@ export function drawChart(container, props, dispatch) {
 	// ----- radial line generator -----
 	const radialLine = lineRadial()
 		.radius((d) => d.r)
-		.angle((d, i) => i * angleSlice)
+		.angle((d, i) => i * angleSlice + startAngleRad)
 		.curve(curveType === 'smooth' ? curveCardinalClosed : curveLinearClosed);
 
 	// ----- tooltip -----
@@ -453,7 +486,8 @@ export function drawChart(container, props, dispatch) {
 			.attr('fill-opacity', fillOpacity)
 			.attr('stroke', s.color)
 			.attr('stroke-width', strokeWidth)
-			.attr('stroke-linejoin', 'round');
+			.attr('stroke-linejoin', 'round')
+			.attr('filter', dropShadow ? 'url(#rc-shadow)' : null);
 
 		// vertex dots
 		let dots = null;
@@ -477,9 +511,11 @@ export function drawChart(container, props, dispatch) {
 			const isActive = activeName === null || n.s.name === activeName;
 			if (activeName !== null && n.s.name === activeName) n.g.raise();
 			const baseFill = (useSeriesColors && series[n.s.index] && series[n.s.index].color) ? series[n.s.index].color : colorFor(n.s.index);
-			const strokeCol = (hoverHighlight && activeName === n.s.name) ? brighten(baseFill) : baseFill;
+			const strokeCol = (hoverHighlight && activeName === n.s.name) ? (hoverColor || brighten(baseFill)) : baseFill;
+			const fillCol = (hoverHighlight && activeName === n.s.name && hoverColor) ? hoverColor : baseFill;
 			n.path
 				.attr('stroke', strokeCol)
+				.attr('fill', fillCol)
 				.attr('fill-opacity', (activeName !== null && n.s.name === activeName) ? Math.min(1, fillOpacity + 0.2) : fillOpacity)
 				.style('opacity', (hoverDimOthers && activeName !== null && !isActive) ? 0.25 : 1);
 			if (n.dots) n.dots.style('opacity', (hoverDimOthers && activeName !== null && !isActive) ? 0.25 : 1);
@@ -523,6 +559,48 @@ export function drawChart(container, props, dispatch) {
 				});
 		}
 	});
+
+	const maxDelay = animationStagger * Math.max(0, seriesNodes.length - 1);
+
+	// ----- value labels at the vertices -----
+	if (showValueLabels && valueLabelPosition !== 'none') {
+		const above = valueLabelPosition === 'above';
+		const fontPx = Math.max(9, axisFontSize - 1);
+		const gap = dotRadius + 6;
+		const labelData = [];
+		visibleSeries.forEach((s) => {
+			s.values.forEach((v, i) => {
+				if (v === 0) return;
+				labelData.push({ i, v, color: s.color });
+			});
+		});
+		// 'above' sits just outward of the vertex along its spoke; 'inside' pulls
+		// the label toward the center instead.
+		const labelR = (d) => {
+			const r = rScale(Math.max(0, d.v));
+			return above ? r + gap : Math.max(0, r - gap);
+		};
+		const labels = svg.append('g').attr('class', 'rc-value-labels')
+			.style('pointer-events', 'none')
+			.selectAll('text')
+			.data(labelData)
+			.join('text')
+			.attr('x', (d) => cx + labelR(d) * Math.cos(angleAt(d.i)))
+			.attr('y', (d) => cy + labelR(d) * Math.sin(angleAt(d.i)))
+			.attr('text-anchor', 'middle')
+			.attr('dy', '0.32em')
+			.attr('fill', (d) => (above ? axisTextColor : d.color))
+			.style('font-size', `${fontPx}px`)
+			.style('font-weight', '600')
+			.style('font-family', fontFamily)
+			.style('opacity', animate ? 0 : 1)
+			.text((d) => valueLabelFmt(d.v));
+		// fade labels in after the series finish growing (incl. the stagger tail)
+		if (animate && typeof requestAnimationFrame === 'function') {
+			labels.style('transition', `opacity 300ms ease ${Math.round((animationDuration + maxDelay) * 0.5)}ms`);
+			requestAnimationFrame(() => labels.style('opacity', 1));
+		}
+	}
 
 	// ----- legend -----
 	if (showThisLegend) drawLegend();

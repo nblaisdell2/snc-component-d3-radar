@@ -1,0 +1,67 @@
+[
+  {
+    "name": "table",
+    "label": "Table",
+    "description": "Table to query, e.g. 'incident'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": "incident"
+  },
+  {
+    "name": "filter",
+    "label": "Filter (encoded query)",
+    "description": "Optional encoded query to scope the rows.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "seriesField",
+    "label": "Series field (one shape per value)",
+    "description": "Field whose distinct values become the overlaid radar shapes, e.g. 'assignment_group'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": "assignment_group"
+  },
+  {
+    "name": "axisField",
+    "label": "Axis field (the spokes)",
+    "description": "Field whose distinct values become the axes (shared by every series), e.g. 'category'. [Pivot mode]",
+    "fieldType": "string",
+    "defaultValue": "category"
+  },
+  {
+    "name": "metric",
+    "label": "Metric",
+    "description": "Aggregation per (series, axis): count | sum | avg | min | max. Default 'count'. In fromFields mode this is the default metric for fields without their own.",
+    "fieldType": "string",
+    "defaultValue": "count"
+  },
+  {
+    "name": "valueField",
+    "label": "Value field",
+    "description": "Numeric field to aggregate (required when metric is not 'count'). [Pivot mode]",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "axesFields",
+    "label": "Axes fields (fromFields mode)",
+    "description": "Only for the field-per-axis mode: a JSON array like [{\"field\":\"reassignment_count\",\"label\":\"Reassignments\",\"metric\":\"avg\"}, ...] or a comma list of field names. Requires switching the transform body to fromFields(input).",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "useDisplayValue",
+    "label": "Use display values for labels",
+    "description": "Label series and axes by display value (readable) instead of raw value.",
+    "fieldType": "boolean",
+    "defaultValue": true
+  },
+  {
+    "name": "colors",
+    "label": "Colors (JSON)",
+    "description": "Optional per-series colors: a JSON array [\"#2E93fA\",\"#66DA26\"] by order, or a map {\"Network\":\"#E91E63\"} keyed by series name.",
+    "fieldType": "string",
+    "defaultValue": ""
+  }
+]

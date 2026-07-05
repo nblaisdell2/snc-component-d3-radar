@@ -1,6 +1,6 @@
 {
   "components": {
-    "x-1295779-radar-chart-uic": {
+    "x-2114311-radar-chart-uic": {
       "innerComponents": [],
       "uiBuilder": {
         "associatedTypes": ["global.core", "global.landing-page"],
@@ -115,17 +115,26 @@
           "description": "Easing curve for the animation.",
           "fieldType": "choice",
           "defaultValue": "cubicOut",
-          "typeMetadata": { "variant": "dropdown" },
-          "choices": [
-            { "label": "Linear", "value": "linear" },
-            { "label": "Cubic out", "value": "cubicOut" },
-            { "label": "Cubic in-out", "value": "cubicInOut" },
-            { "label": "Quad out", "value": "quadOut" },
-            { "label": "Exp out", "value": "expOut" },
-            { "label": "Back out", "value": "backOut" },
-            { "label": "Bounce out", "value": "bounceOut" },
-            { "label": "Elastic out", "value": "elasticOut" }
-          ]
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Linear", "value": "linear" },
+              { "label": "Cubic out", "value": "cubicOut" },
+              { "label": "Cubic in-out", "value": "cubicInOut" },
+              { "label": "Quad out", "value": "quadOut" },
+              { "label": "Exp out", "value": "expOut" },
+              { "label": "Back out", "value": "backOut" },
+              { "label": "Bounce out", "value": "bounceOut" },
+              { "label": "Elastic out", "value": "elasticOut" }
+            ]
+          }
+        },
+        {
+          "name": "animationStagger",
+          "label": "Animation · Animation stagger (ms)",
+          "description": "Delay between categories for a cascade grow-in (0 = all bars animate together).",
+          "fieldType": "number",
+          "defaultValue": 0
         },
         {
           "name": "hoverHighlight",
@@ -140,6 +149,43 @@
           "description": "Fade the other series while hovering one.",
           "fieldType": "boolean",
           "defaultValue": false
+        },
+        {
+          "name": "hoverColor",
+          "label": "Display · Hover color (when hover highlight on)",
+          "description": "Color a column turns on hover. Blank = automatically brighten the column's own color.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+
+        {
+          "name": "dropShadow",
+          "label": "Drop shadow · Drop shadow",
+          "description": "Apply a soft drop shadow to the columns.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "shadowColor",
+          "label": "Drop shadow · Shadow color (when drop shadow on)",
+          "description": "Color of the column drop shadow (supports rgba).",
+          "fieldType": "string",
+          "defaultValue": "rgba(0,0,0,0.25)"
+        },
+        {
+          "name": "shadowBlur",
+          "label": "Drop shadow · Shadow blur (when drop shadow on)",
+          "description": "Blur radius of the drop shadow, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 4
+        },
+
+        {
+          "name": "startAngle",
+          "label": "Arc & angles · Start angle (deg)",
+          "description": "Angle of the first radar axis, in degrees (0 = first axis at 12 o'clock, clockwise positive). Rotates the whole radar.",
+          "fieldType": "number",
+          "defaultValue": 0
         },
 
         {
@@ -161,11 +207,13 @@
           "description": "Draw grid rings as polygons (following the axes) or as circles.",
           "fieldType": "choice",
           "defaultValue": "polygon",
-          "typeMetadata": { "variant": "dropdown" },
-          "choices": [
-            { "label": "Polygon", "value": "polygon" },
-            { "label": "Circle", "value": "circle" }
-          ]
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Polygon", "value": "polygon" },
+              { "label": "Circle", "value": "circle" }
+            ]
+          }
         },
         {
           "name": "gridColor",
@@ -180,11 +228,13 @@
           "description": "Straight-edged polygon (linear) or smoothed cardinal curve.",
           "fieldType": "choice",
           "defaultValue": "linear",
-          "typeMetadata": { "variant": "dropdown" },
-          "choices": [
-            { "label": "Linear", "value": "linear" },
-            { "label": "Smooth", "value": "smooth" }
-          ]
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Linear", "value": "linear" },
+              { "label": "Smooth", "value": "smooth" }
+            ]
+          }
         },
         {
           "name": "strokeWidth",
@@ -222,18 +272,32 @@
           "defaultValue": true
         },
         {
-          "name": "axisLabelFontSize",
-          "label": "Radar · Axis label font size (px)",
+          "name": "axisFontSize",
+          "label": "Axes · Font size",
           "description": "Font size of the axis labels.",
           "fieldType": "number",
           "defaultValue": 12
         },
         {
-          "name": "axisLabelColor",
-          "label": "Radar · Axis label color",
+          "name": "axisTextColor",
+          "label": "Axes · Text color",
           "description": "Color of the axis labels.",
           "fieldType": "string",
           "defaultValue": "#374151"
+        },
+        {
+          "name": "axisColor",
+          "label": "Axes · Line color",
+          "description": "Color of the x and y axis lines and tick marks.",
+          "fieldType": "string",
+          "defaultValue": "#6b7280"
+        },
+        {
+          "name": "axisFontFamily",
+          "label": "Axes · Font family",
+          "description": "CSS font-family for the x/y axis tick values and axis titles. Blank = use the base font family.",
+          "fieldType": "string",
+          "defaultValue": ""
         },
         {
           "name": "showLevelLabels",
@@ -258,6 +322,36 @@
         },
 
         {
+          "name": "showValueLabels",
+          "label": "Data label · Show data labels",
+          "description": "Draw the numeric value on each column.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "valueLabelPosition",
+          "label": "Data label · Position",
+          "description": "Where to draw the data labels: inside each bar, just above/past the bar's end, or hidden.",
+          "fieldType": "choice",
+          "defaultValue": "inside",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Inside", "value": "inside" },
+              { "label": "Above / past end", "value": "above" },
+              { "label": "None", "value": "none" }
+            ]
+          }
+        },
+        {
+          "name": "valueLabelFormat",
+          "label": "Data label · Label format",
+          "description": "D3 number format specifier for the column value labels only (e.g. \".0f\", \",.1f\", \"$,.0f\", \".2%\"). Blank = default.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+
+        {
           "name": "useSeriesColors",
           "label": "Colors · Use series colors",
           "description": "Use each series' own color when present; otherwise fall back to the palette/scheme.",
@@ -270,18 +364,26 @@
           "description": "Categorical palette used when a series has no explicit color. Choose 'custom' to use the color palette below.",
           "fieldType": "choice",
           "defaultValue": "category10",
-          "typeMetadata": { "variant": "dropdown" },
-          "choices": [
-            { "label": "Custom palette", "value": "custom" },
-            { "label": "Category 10", "value": "category10" },
-            { "label": "Tableau 10", "value": "tableau10" },
-            { "label": "Set 2", "value": "set2" },
-            { "label": "Set 3", "value": "set3" },
-            { "label": "Paired", "value": "paired" },
-            { "label": "Dark 2", "value": "dark2" },
-            { "label": "Pastel 1", "value": "pastel1" },
-            { "label": "Accent", "value": "accent" }
-          ]
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Custom palette", "value": "custom" },
+              { "label": "Category 10", "value": "category10" },
+              { "label": "Tableau 10", "value": "tableau10" },
+              { "label": "Set 2", "value": "set2" },
+              { "label": "Set 3", "value": "set3" },
+              { "label": "Paired", "value": "paired" },
+              { "label": "Dark 2", "value": "dark2" },
+              { "label": "Pastel 1", "value": "pastel1" },
+              { "label": "Accent", "value": "accent" }
+            ]
+          }
+        },
+        {
+          "name": "colorPalette",
+          "label": "Colors · Color palette",
+          "description": "JSON array of CSS colors used per series when 'Use per-series colors' is off and Color scheme is Custom, e.g. [\"#2E93fA\",\"#66DA26\"].",
+          "fieldType": "json"
         },
 
         {
@@ -297,12 +399,14 @@
           "description": "Where to place the legend.",
           "fieldType": "choice",
           "defaultValue": "bottom",
-          "typeMetadata": { "variant": "dropdown" },
-          "choices": [
-            { "label": "Top", "value": "top" },
-            { "label": "Right", "value": "right" },
-            { "label": "Bottom", "value": "bottom" }
-          ]
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Top", "value": "top" },
+              { "label": "Right", "value": "right" },
+              { "label": "Bottom", "value": "bottom" }
+            ]
+          }
         },
         {
           "name": "legendFontSize",
@@ -368,8 +472,16 @@
           "label": "Chart clicked",
           "description": "Fired when the user clicks the chart background (not a series).",
           "payload": [
-            { "name": "seriesCount", "label": "Number of series", "description": "How many series are rendered." },
-            { "name": "axisCount", "label": "Number of axes", "description": "How many axes are rendered." }
+            {
+              "name": "seriesCount",
+              "label": "Number of series",
+              "description": "How many series are rendered."
+            },
+            {
+              "name": "axisCount",
+              "label": "Number of axes",
+              "description": "How many axes are rendered."
+            }
           ]
         },
         {
@@ -377,8 +489,16 @@
           "label": "Series clicked",
           "description": "Fired when the user clicks a series area.",
           "payload": [
-            { "name": "seriesName", "label": "Series name", "description": "Name of the clicked series." },
-            { "name": "seriesIndex", "label": "Series index", "description": "Zero-based index of the clicked series." }
+            {
+              "name": "seriesName",
+              "label": "Series name",
+              "description": "Name of the clicked series."
+            },
+            {
+              "name": "seriesIndex",
+              "label": "Series index",
+              "description": "Zero-based index of the clicked series."
+            }
           ]
         },
         {
@@ -386,13 +506,25 @@
           "label": "Point hovered",
           "description": "Fired when the user hovers a series vertex.",
           "payload": [
-            { "name": "seriesName", "label": "Series name", "description": "Series the vertex belongs to." },
-            { "name": "axis", "label": "Axis", "description": "Axis name of the vertex." },
-            { "name": "value", "label": "Value", "description": "Numeric value at the vertex." }
+            {
+              "name": "seriesName",
+              "label": "Series name",
+              "description": "Series the vertex belongs to."
+            },
+            {
+              "name": "axis",
+              "label": "Axis",
+              "description": "Axis name of the vertex."
+            },
+            {
+              "name": "value",
+              "label": "Value",
+              "description": "Numeric value at the vertex."
+            }
           ]
         }
       ]
     }
   },
-  "scopeName": "x_1295779_radar_0"
+  "scopeName": "x_2114311_radar_0"
 }

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "indicators",
+    "label": "Indicators (the axes)",
+    "description": "Comma-separated indicator sys_ids or names. Each becomes one axis of the radar.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": ""
+  },
+  {
+    "name": "breakdown",
+    "label": "Breakdown (sys_id, optional)",
+    "description": "Optional breakdown (from pa_breakdowns). When set, each breakdown element becomes its own radar shape across the indicators; otherwise a single 'Latest' shape of the latest scores.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "seriesName",
+    "label": "Series name (no breakdown)",
+    "description": "Name of the single shape when no breakdown is set. Default 'Latest'.",
+    "fieldType": "string",
+    "defaultValue": "Latest"
+  },
+  {
+    "name": "source",
+    "label": "Source",
+    "description": "auto (default) | scores | scorecard. 'scores' reads pa_scores; 'scorecard' computes via the PA scorecard engine; 'auto' tries scores then falls back.",
+    "fieldType": "string",
+    "defaultValue": "auto"
+  },
+  {
+    "name": "colors",
+    "label": "Colors (JSON)",
+    "description": "Optional per-series colors: array by order or {\"<series>\":\"#hex\"} map.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "dateField",
+    "label": "Advanced: pa_scores date field",
+    "description": "Override the pa_scores date column name (default 'date').",
+    "fieldType": "string",
+    "defaultValue": "date"
+  },
+  {
+    "name": "valueField",
+    "label": "Advanced: pa_scores value field",
+    "description": "Override the pa_scores value column name (default 'value').",
+    "fieldType": "string",
+    "defaultValue": "value"
+  },
+  {
+    "name": "breakdownField",
+    "label": "Advanced: pa_scores breakdown field",
+    "description": "Override the pa_scores breakdown column name (default 'breakdown').",
+    "fieldType": "string",
+    "defaultValue": "breakdown"
+  },
+  {
+    "name": "elementField",
+    "label": "Advanced: pa_scores element field",
+    "description": "Override the pa_scores breakdown-element column name (default 'element').",
+    "fieldType": "string",
+    "defaultValue": "element"
+  }
+]
